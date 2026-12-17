@@ -8,7 +8,23 @@ Running log of tools used, issues/bugs encountered, fixes, and key learnings (us
 - **OS / Hardware:** Linux x86_64, 15 GiB RAM, no local NVIDIA GPU (will use Google Colab T4 GPU for Week 2 model inference, local machine for DSP + UI).
 - **Python & Tooling:** Python 3.14.10 + `uv` for isolated virtual environments; Git 2.56.1.
 - **Planned Libraries (checked for compatibility):**
-  - Week 1: `librosa` (0.11+ / `numba` 0.63+ support Python 3.14) + `matplotlib`
+  - Week 1: `librosa` (`1.1.0` installed in `.venv`), `matplotlib` (`3.11.2` installed in `.venv`), and Python stdlib `unittest`
   - Week 2 (Colab GPU): `coqui-tts` (Idiap community-maintained fork of Coqui TTS; supports Python 3.9–3.12 on Colab) or OpenVoice
   - Week 3: `gradio` (Python 3.10+) + `noisereduce`
 
+## What Broke & How I Fixed It
+- **2026-12-16/17 (`pytest` missing in `.venv`):** `.venv` did not include `pytest`, so tests in `tests/test_waveform_demo.py` were written with Python's built-in `unittest` (`python -m unittest discover -s tests -v`).
+- **2026-12-17 (Path handling, headless plotting & test typo):**
+  - Passing string paths instead of `Path` objects would fail on `.is_file()` / `.parent`, so `load_audio` and `plot_waveform` now wrap inputs with `Path(...)`.
+  - Set `matplotlib.use("Agg")` before importing `matplotlib.pyplot` so plots render safely without a GUI display.
+  - Removed a stray `-` typo after `np.zeros(10),` in `test_invalid_sample_rate`.
+
+## What I Learned
+- **2026-12-16 (Week 1, Step 1 — Digital Audio Basics):**
+  - Sound waves are pressure variations over time: **amplitude** maps to perceived **loudness**, and **frequency** (Hz) maps to perceived **pitch**.
+  - **Sampling rate (`sr`)** is samples per second; the **Nyquist frequency (`sr / 2`)** is the highest frequency captured without aliasing (e.g., `22,050 Hz` captures up to `11,025 Hz`, enough for speech, whereas human hearing reaches ~20 kHz so CDs use `44,100 Hz`).
+  - `librosa.load(path)` returns `(y, sr)` where `y` is a 1D NumPy amplitude array and `sr` is the rate. By default it converts to **mono** and resamples to **22,050 Hz** (pass `sr=None` to keep original `sr`). Clip duration is `len(y) / sr`.
+- **2026-12-17 (Week 1, Step 1 — `waveform_demo.py` & Unit Testing):**
+  - `samples/arctic_a0001.wav` has native `sr = 16,000 Hz` (Nyquist limit `8,000.0 Hz`), `62,081` samples (`3.88 s`), peak amplitude `0.65`, and RMS amplitude `0.0884`.
+  - **Peak amplitude** (`max(|y|)`) shows the loudest single instant, whereas **RMS amplitude** ($\sqrt{\text{mean}(y^2)}$) measures average signal energy over time (e.g., for a `0.5`-amplitude sine wave, RMS is approx 0.3536$).
+  - Testing audio DSP helpers with synthetic signals (`np.sin`, `np.zeros`) and `tempfile.TemporaryDirectory` keeps unit tests fast and independent of local data files, while testing both `Path` and `str` arguments catches path-type bugs early.
