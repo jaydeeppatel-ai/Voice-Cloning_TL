@@ -18,6 +18,9 @@ Running log of tools used, issues/bugs encountered, fixes, and key learnings (us
   - Passing string paths instead of `Path` objects would fail on `.is_file()` / `.parent`, so `load_audio` and `plot_waveform` now wrap inputs with `Path(...)`.
   - Set `matplotlib.use("Agg")` before importing `matplotlib.pyplot` so plots render safely without a GUI display.
   - Removed a stray `-` typo after `np.zeros(10),` in `test_invalid_sample_rate`.
+- **2026-12-20 (`librosa.stft` float requirement & plotting input guards):**
+  - Passing integer lists or `int16` arrays to `librosa.stft` raises `librosa.exceptions.ParameterTypeError: Audio data must be floating-point`. Casting `y = np.asarray(y, dtype=np.float32)` in `compute_stft_db` keeps raw integer inputs working.
+  - Added upfront validation in `plot_stft_spectrogram` (2D non-empty `S_db`, positive `sr` and `hop_length`) before `mkdir()` so invalid calls fail cleanly without creating empty directories.
 
 ## What I Learned
 - **2026-12-16 (Week 1, Step 1 — Digital Audio Basics):**
@@ -28,3 +31,8 @@ Running log of tools used, issues/bugs encountered, fixes, and key learnings (us
   - `samples/arctic_a0001.wav` has native `sr = 16,000 Hz` (Nyquist limit `8,000.0 Hz`), `62,081` samples (`3.88 s`), peak amplitude `0.65`, and RMS amplitude `0.0884`.
   - **Peak amplitude** (`max(|y|)`) shows the loudest single instant, whereas **RMS amplitude** ($\sqrt{\text{mean}(y^2)}$) measures average signal energy over time (e.g., for a `0.5`-amplitude sine wave, RMS is approx 0.3536$).
   - Testing audio DSP helpers with synthetic signals (`np.sin`, `np.zeros`) and `tempfile.TemporaryDirectory` keeps unit tests fast and independent of local data files, while testing both `Path` and `str` arguments catches path-type bugs early.
+- **2026-12-20 (Week 1, Step 2 — FFT, STFT & Linear Spectrograms):**
+  - A single FFT averages frequency content over the whole clip and loses *when* sounds occur; STFT slices audio into overlapping windowed frames (`n_fft` window size, `hop_length` step size).
+  - `librosa.stft` returns complex numbers (magnitude + phase) with shape `(1 + n_fft // 2, num_frames)`; `np.abs(...)` extracts magnitude and `librosa.amplitude_to_db(..., ref=np.max)` compresses dynamic range into `-80.00` to `0.00 dB` for readable contrast.
+  - Time-frequency trade-off observed on `samples/arctic_a0001.wav`: `n_fft=512` (`31.25 Hz` bins) keeps consonant bursts and silent gaps sharp in time with thicker harmonic bands, `n_fft=1024` (`15.625 Hz` bins, shape `(513, 243)`) balances both, and `n_fft=4096` (`3.906 Hz` bins) gives razor-thin harmonic lines while visibly smearing short transitions across time.
+  - On a linear Hz y-axis (`0` to `8,000 Hz`), most vocal harmonics sit crowded at the bottom (`0–1,500 Hz`), motivating the perceptual Mel scale in Step 3.
