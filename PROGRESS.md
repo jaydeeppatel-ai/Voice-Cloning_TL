@@ -1,32 +1,34 @@
 # Project Progress — Voice Cloning & Speech Synthesis Studio
 
-- **Current Week:** Week 1 (12 Dec – 18 Dec; wrapping Step 3 cleanly on 20–21 Dec) — Sound Waves, Sampling Rate, FFT & Mel-Spectrograms
+- **Current Week:** Week 1 (12 Dec – 18 Dec; pausing 21–22 Dec for full Week 1 understanding reset & demo prep) — Sound Waves, Sampling Rate, FFT & Mel-Spectrograms
 - **Target Deadline:** 10 January (buffer: 9–10 January; target finish: 8 January)
-- **Last Commit Date:** 2026-12-17 (`0918736` on `jaydeeppatel-ai-week1-audio`; PR #55 merged into `upstream/jaydeeppatel-ai` on 2026-12-17)
+- **Last Commit Date:** 2026-12-20 (`11fd5a5` on `jaydeeppatel-ai-week1-spectrogram`; PR #77 merged into `upstream/jaydeeppatel-ai` on 2026-12-22 as `d23637d`)
 
 ## Done
 - Forked `kkBansal1503/Voice-Cloning_TL` as `jaydeeppatel-ai/Voice-Cloning_TL` and cloned into `/home/jaydeep/TL/Voice_Cloning`
 - Configured `upstream`, created `.gitignore`, `PROGRESS.md`, and `NOTES.md`, and opened Part 1 PR #16 (`jaydeeppatel-ai` → `kkBansal1503:main`, merged)
 - **Mentor confirmed workflow (2026-12-16):** All future PRs target `jaydeeppatel-ai` (never `main`) using branches named `jaydeeppatel-ai-<topic>` branched from `upstream/jaydeeppatel-ai`. Standard folder layout: `src/`, `notebooks/`, `samples/`, `tests/`.
 - Verified local environment: Linux x86_64, 15 GiB RAM, CPU-only (no local NVIDIA GPU), Python 3.14.10 (`uv` available)
-- Completed Week 1, Step 1 (study, code, tests, explain-back & PR #55 merged 2026-12-17):
+- Completed Week 1, Step 1 (code, tests & PR #55 merged 2026-12-17):
   - `samples/arctic_a0001.wav` (`16,000 Hz`, `62,081` samples, `3.88 s`), `src/waveform_demo.py`, `tests/test_waveform_demo.py` (6 tests passing)
 - Completed Week 1, Step 2 (2026-12-20 — Frequency domain, FFT & STFT):
-  - Studied time vs. frequency resolution (`n_fft`, `hop_length`), complex STFT magnitude vs. phase, and decibel scaling (`ref=np.max`, `top_db=80`)
-  - Implemented `src/spectrogram_demo.py` (`compute_stft_db`, `plot_stft_spectrogram`, `main`) reusing `load_audio` from `src.waveform_demo`
-  - Generated linear STFT spectrograms on `samples/arctic_a0001.wav` (`outputs/stft_linear.png` with `n_fft=1024`, plus `n_fft=512` & `4096` visual comparisons)
-  - Added `tests/test_spectrogram_demo.py` (6 tests; all 12/12 project unit tests passing)
+  - `src/spectrogram_demo.py` (`compute_stft_db`, `plot_stft_spectrogram`, `main`) and `tests/test_spectrogram_demo.py` (6 tests; 12/12 passing)
+  - Generated linear STFT spectrograms (`outputs/stft_linear.png`, `stft_linear_nfft512.png`, `stft_linear_nfft4096.png`)
+  - Committed `11fd5a5` on `jaydeeppatel-ai-week1-spectrogram` and merged PR #77 into `upstream/jaydeeppatel-ai` on 2026-12-22 (`d23637d`)
+- Verified laptop microphone works properly (`2026-12-21`), implemented `src/mel_demo.py` + `tests/test_mel_demo.py` (7 tests; 19/19 project tests passing) on `jaydeeppatel-ai-week1-mel` (fast-forwarded onto `upstream/jaydeeppatel-ai`)
 
 ## In Progress
-- **Week 1, Step 2 Git Checkpoint:** Fetch `upstream`, branch `jaydeeppatel-ai-week1-spectrogram` from `upstream/jaydeeppatel-ai`, commit `src/spectrogram_demo.py`, `tests/test_spectrogram_demo.py`, `PROGRESS.md`, and `NOTES.md`, and open PR to `jaydeeppatel-ai`.
-- **Week 1, Step 3 Prep:** Study Mel scale & Mel-spectrograms and verify a live mic recording test.
+- **Week 1 Understanding Reset & Interview Prep (starting 2026-12-22):**
+  - Watch 3Blue1Brown (Fourier Transform) & Valerio Velardo (Waveform, STFT, Mel-Spectrograms) for intuition
+  - Trace `outputs/` plots side-by-side and review `src/` data flow without AI shortcuts
+  - Record `samples/my_voice.wav` (same sentence as `arctic_a0001.wav`) and run `src/mel_demo.py` + `unittest`
+  - Complete 4-round Interview Bootcamp + Week 1 `README.md` update + 2-minute demo rehearsal
 
 ## Next
-1. Git checkpoint for Step 2 (`jaydeeppatel-ai-week1-spectrogram`)
-2. Week 1, Step 3: Mel scale & Mel-spectrograms; compare own voice vs. `samples/arctic_a0001.wav` (or a second distinct speaker); update `README.md`; 2-minute demo rehearsal
-3. Week 2: Zero-shot voice cloning MVP on Google Colab (T4 GPU)
-4. Week 3: Gradio studio UI (`noisereduce` + side-by-side spectrogram comparison)
-5. Week 4 (by 8 Jan): Responsible AI watermark/notice, polish, tests, docs, and 2-minute demo video
+1. Week 1 Understanding Reset (Rounds 1–4) + verify & commit `jaydeeppatel-ai-week1-mel` + update `README.md`
+2. Week 2: Zero-shot voice cloning MVP on Google Colab (T4 GPU)
+3. Week 3: Gradio studio UI (`noisereduce` + side-by-side spectrogram comparison)
+4. Week 4 (by 8 Jan): Responsible AI watermark/notice, polish, tests, docs, and 2-minute demo video
 
 ## Blockers / Open Questions
-- PipeWire detects local mic sources (`HiFi__Mic1__source`, `HiFi__Mic2__source`, Bluetooth headset mic); need a quick live test recording before Step 3 to confirm audio captures cleanly and isn't hardware-muted.
+- Optional follow-up: record `samples/my_voice.wav` (same sentence as `arctic_a0001.wav`) to generate the side-by-side `outputs/mel_comparison.png` plot (`src/mel_demo.py` skips comparison gracefully when missing).
